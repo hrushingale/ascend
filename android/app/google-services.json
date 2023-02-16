@@ -1,0 +1,55 @@
+{
+  "project_info": {
+    "project_number": "548290973005",
+    "project_id": "ascend-aa443",
+    "storage_bucket": "ascend-aa443.appspot.com"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:548290973005:android:a17f72412210e4fed4bb04",
+        "android_client_info": {
+          "package_name": "com.tokn.ascend"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "548290973005-0jgg1o4ebebbk7pb4b0j28p8ccu5m1kl.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.tokn.ascend",
+            "certificate_hash": "1fa0d31361871acdaba809f8740252de5d809178"
+          }
+        },
+        {
+          "client_id": "548290973005-dpbg3al8pgue273ogj3k89k11pntm31g.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.tokn.ascend",
+            "certificate_hash": "06cfbd608df3a8692267676bd210e1c173ff8808"
+          }
+        },
+        {
+          "client_id": "548290973005-dt70tfodckil91odvmfrbmj077qc2qul.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyChL4q2CsRt-Z73hRkWjmqcYVT8n1A3mQg"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "548290973005-dt70tfodckil91odvmfrbmj077qc2qul.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
