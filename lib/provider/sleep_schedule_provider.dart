@@ -5,9 +5,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 class SleepScheduleProvider extends ChangeNotifier{
 
-  int? wakeUpHour=7,wakeUpMinute=0;
+  int? wakeUpHour=7,wakeUpMinute=30;
   int? wakeUpFormat=0;
-  int? sleepHour=10,sleepMinute=0;
+  int? sleepHour=10,sleepMinute=30;
   int? sleepFormat=1;
 
   TimeOfDay? wakeUpTime;
@@ -22,9 +22,9 @@ class SleepScheduleProvider extends ChangeNotifier{
   fetchTiming() async {
     final box=await Hive.openBox('timeDetails');
     wakeUpHour=box.get('wakeUpHour')??7;
-    wakeUpMinute=box.get('wakeUpMinutes')??0;
+    wakeUpMinute=box.get('wakeUpMinutes')??30;
     sleepHour=box.get('sleepHour')??10;
-    sleepMinute=box.get('sleepMinutes')??0;
+    sleepMinute=box.get('sleepMinutes')??30;
     wakeUpFormat=box.get('wakeUpFormat')??0;
     sleepFormat=box.get('sleepFormat')??1;
     if(wakeUpHour!>12){

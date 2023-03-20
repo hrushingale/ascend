@@ -23,9 +23,12 @@ class OnboardingImage extends StatelessWidget {
         image: DecorationImage(
 
             image: AssetImage(url),
-            fit: BoxFit.fill,
+            fit: BoxFit.cover,
         )
       ),
+
+      alignment: Alignment.centerLeft,
+      padding: EdgeInsets.only(bottom: 120,left: 20),
 
 
       child: Column(
@@ -33,33 +36,28 @@ class OnboardingImage extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Container(
-            alignment: Alignment.bottomLeft,
             width: MediaQuery.of(context).size.width*0.7,
-            margin: EdgeInsets.only(bottom: 120,left: 20),
-            child: Column(
-              children: [
-                Text(
-                  text1,
-                style: TextStyle(
-                  fontFamily: bold,
-                  fontSize: 24,
-                  fontWeight: FontWeight.bold,
+            child: Text(
+              text1,
+            style: TextStyle(
+              fontFamily: bold,
+              fontSize: 24,
+              color: HexColor("#E9E9F7")
+            ),
+
+            ),
+          ),
+          SizedBox(height: 10,),
+          Container(
+            width: MediaQuery.of(context).size.width*0.65,
+            child: Text(
+              text2,
+              style: TextStyle(
+                  fontFamily: medium,
+                  fontSize: 16,
                   color: HexColor("#E9E9F7")
-                ),
+              ),
 
-                ),
-                SizedBox(height: 10,),
-                Text(
-                  text2,
-                  style: TextStyle(
-                      fontFamily: medium,
-                      fontSize: 16,
-                      fontWeight: FontWeight.w300,
-                      color: HexColor("#E9E9F7")
-                  ),
-
-                ),
-              ],
             ),
           ),
 

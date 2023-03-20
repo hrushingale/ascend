@@ -3,20 +3,39 @@
 import 'package:ascend/model/habit_data.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:hexcolor/hexcolor.dart';
 import 'package:hive/hive.dart';
 import 'package:intl/intl.dart';
+import '../data/static_data.dart';
 import '../model/Boxes.dart';
+import '../model/music_data.dart';
 
 class HabitTaskProvider extends ChangeNotifier{
   TextEditingController name=TextEditingController();
-  int categoryIndex=-1;
-  int repeatIndex=-1;
+  int categoryIndex=0;
+  int repeatIndex=3;
   DateFormat dayName=DateFormat("EEEE");
+  DateFormat dateFormat=DateFormat("dd MMM yyyy");
+  MusicData? music;
+
+
+
+
+
+
 
   DateTime startDate=DateTime.now();
   DateTime endDate=DateTime.now();
 
   List<String> weekly=[];
+
+  void setName(String value){
+    name.text=value;
+    notifyListeners();
+  }
+
+
+
 
   void setTappedIndex(int value,String type){
     if(type=="category"){
@@ -28,6 +47,13 @@ class HabitTaskProvider extends ChangeNotifier{
     notifyListeners();
 
   }
+
+  void setMusicData(MusicData musicData){
+    music=musicData;
+    notifyListeners();
+
+  }
+
 
   void updateWeekly(int index){
 
@@ -120,7 +146,46 @@ class HabitTaskProvider extends ChangeNotifier{
         context: context,
         initialDate: DateTime.now(),
         firstDate:initial,
-        lastDate: DateTime(2032,12,31)
+        lastDate: DateTime(2032,12,31),
+        builder: (context,child){
+          return Theme(
+            data: (Theme.of(context).brightness==Brightness.dark)?ThemeData().copyWith(
+              colorScheme: ColorScheme.light(
+                primary: HexColor("#D16835"),
+                onPrimary: HexColor("#474747"),
+                surface: HexColor("#D16835"),
+                onSurface: Colors.white,
+
+
+
+              ),
+              dialogBackgroundColor: HexColor("#222222"),
+
+
+
+
+            ):
+            ThemeData().copyWith(
+              colorScheme: ColorScheme.light(
+                primary: HexColor("#D16835"),
+                onPrimary: HexColor("#191927"),
+                surface: HexColor("#D16835"),
+                onSurface: HexColor("#191927"),
+
+
+
+              ),
+              dialogBackgroundColor: HexColor("#E9E9F7"),
+
+
+
+
+            )
+
+            ,
+            child: child!,
+          );
+        }
     );
     if(selectedDate!=null){
       startDate=selectedDate;
@@ -138,7 +203,46 @@ class HabitTaskProvider extends ChangeNotifier{
         context: context,
         initialDate: DateTime.now(),
         firstDate:initial,
-        lastDate: DateTime(2032,12,31)
+        lastDate: DateTime(2032,12,31),
+        builder: (context,child){
+          return Theme(
+            data: (Theme.of(context).brightness==Brightness.dark)?ThemeData().copyWith(
+              colorScheme: ColorScheme.light(
+                primary: HexColor("#D16835"),
+                onPrimary: HexColor("#474747"),
+                surface: HexColor("#D16835"),
+                onSurface: Colors.white,
+
+
+
+              ),
+              dialogBackgroundColor: HexColor("#222222"),
+
+
+
+
+            ):
+            ThemeData().copyWith(
+              colorScheme: ColorScheme.light(
+                primary: HexColor("#D16835"),
+                onPrimary: HexColor("#191927"),
+                surface: HexColor("#D16835"),
+                onSurface: HexColor("#191927"),
+
+
+
+              ),
+              dialogBackgroundColor: HexColor("#E9E9F7"),
+
+
+
+
+            )
+
+            ,
+            child: child!,
+          );
+        }
     );
     if(selectedDate!=null){
       endDate=selectedDate;
@@ -184,6 +288,7 @@ class HabitTaskProvider extends ChangeNotifier{
             ..startDate=startDate
             ..category=categoryIndex
             ..repeats=repeatIndex
+            ..musicData=((music!=null)?music : defaultMusic)!
             ..dateCreated=tempDate;
 
           box.add(habitData);
@@ -205,6 +310,7 @@ class HabitTaskProvider extends ChangeNotifier{
               ..title=name.text
               ..weekly=weekly
               ..endDate=endDate
+              ..musicData=((music!=null)?music : defaultMusic)!
               ..startDate=startDate
               ..category=categoryIndex
               ..repeats=repeatIndex
@@ -218,6 +324,27 @@ class HabitTaskProvider extends ChangeNotifier{
           tempDate=tempDate.add(Duration(days: 1));
           print("added"+i.toString());
 
+
+        }
+        break;
+
+
+      case 5:
+        while(tempDate.isBefore(DateTime(endDate.year,endDate.month,endDate.day).add(Duration(days: 1)))){
+          HabitData habitData=HabitData()
+            ..title=name.text
+            ..weekly=weekly
+            ..endDate=endDate
+            ..startDate=startDate
+            ..category=categoryIndex
+            ..repeats=repeatIndex
+            ..musicData=((music!=null)?music : defaultMusic)!
+            ..dateCreated=tempDate;
+
+          box.add(habitData);
+          i++;
+          print("added monthly"+i.toString());
+          tempDate=DateTime(tempDate.year,tempDate.month+1,tempDate.day);
 
         }
         break;
@@ -239,7 +366,6 @@ class HabitTaskProvider extends ChangeNotifier{
 
   }
 
-
   void addTaskToHive() async {
     final box=Boxes.getTasksAndHabits();
     HabitData habitData=HabitData()
@@ -248,8 +374,9 @@ class HabitTaskProvider extends ChangeNotifier{
       ..endDate=endDate
       ..startDate=startDate
       ..category=categoryIndex
-      ..repeats=repeatIndex
-      ..dateCreated=startDate;
+      ..repeats=-1
+      ..musicData=((music!=null)?music : defaultMusic)!
+    ..dateCreated=startDate;
 
     box.add(habitData);
 
@@ -260,6 +387,8 @@ class HabitTaskProvider extends ChangeNotifier{
 
 
   }
+
+
 
 
 }

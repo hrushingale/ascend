@@ -1,4 +1,5 @@
 import 'package:ascend/data/fonts.dart';
+import 'package:ascend/provider/habit_task_provider.dart';
 import 'package:ascend/provider/homescreen_provider.dart';
 import 'package:ascend/provider/sleep_schedule_provider.dart';
 import 'package:ascend/screens/bottom_nav_screen.dart';
@@ -17,16 +18,11 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../main.dart';
 
 
-class WakeUpScreen extends StatefulWidget {
+class WakeUpScreen extends StatelessWidget {
   static const route='/wakeup';
   bool wakeUpStrict;
   WakeUpScreen({Key? key,required this.wakeUpStrict}) : super(key: key);
 
-  @override
-  State<WakeUpScreen> createState() => _WakeUpScreenState();
-}
-
-class _WakeUpScreenState extends State<WakeUpScreen> with TickerProviderStateMixin{
   List<String> time = [
     "AM","PM"
   ];
@@ -38,20 +34,28 @@ class _WakeUpScreenState extends State<WakeUpScreen> with TickerProviderStateMix
     return onboardingStatus;
   }
 
-  late AnimationController controller;
+  // late AnimationController controller;
+  //
+  // late Animation<double> animation;
 
-  late Animation<double> animation;
+  // @override
+  // void initState() {
+  //   // TODO: implement initState
+  //   super.initState();
+  //   controller=AnimationController(vsync: this,duration: Duration(seconds: 1, milliseconds: 200));
+  //   animation=CurvedAnimation(parent: controller, curve: Curves.easeInOut);
+  //
+  //   controller.forward();
+  //
+  // }
+  // @override
+  // void dispose() {
+  //   // TODO: implement dispose
+  //   super.dispose();
+  //   controller.dispose();
+  // }
 
-  @override
-  void initState() {
-    // TODO: implement initState
-    super.initState();
-    controller=AnimationController(vsync: this,duration: Duration(seconds: 1, milliseconds: 200));
-    animation=CurvedAnimation(parent: controller, curve: Curves.easeInOut);
 
-    controller.forward();
-
-  }
 
 
   @override
@@ -66,20 +70,20 @@ class _WakeUpScreenState extends State<WakeUpScreen> with TickerProviderStateMix
       builder: (BuildContext context,AsyncSnapshot<dynamic> snapshot){
 
         if(snapshot.hasData){
-          return (snapshot.data==false||widget.wakeUpStrict)?Scaffold(
-            body: Container(
-              width: MediaQuery.of(context).size.width,
-              height: MediaQuery.of(context).size.height,
+          return (snapshot.data==false||wakeUpStrict)?Scaffold(
+            body: SafeArea(
+              child: Container(
+                width: MediaQuery.of(context).size.width,
+                height: MediaQuery.of(context).size.height,
 
-              decoration: BoxDecoration(
-                  image: DecorationImage(
-                      image: AssetImage(
-                          "images/sleep_schedule/wakeup.png"
-                      ),
-                      fit: BoxFit.fill
-                  )
-              ),
-              child: SafeArea(
+                decoration: BoxDecoration(
+                    image: DecorationImage(
+                        image: AssetImage(
+                            "images/sleep_schedule/wakeup.png"
+                        ),
+                        fit: BoxFit.cover
+                    )
+                ),
                 child: Padding(
                   padding: const EdgeInsets.all(20.0),
                   child: Column(
@@ -93,127 +97,123 @@ class _WakeUpScreenState extends State<WakeUpScreen> with TickerProviderStateMix
                         ),
 
                       ),
-                      ScaleTransition(
-                        scale: animation,
-
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            NumberPicker(
-                              minValue: 1,
-                              maxValue: 12,
-                              itemCount: 5,
-                              textStyle: TextStyle(
-                                fontFamily: bold,
-                                  color: HexColor("#191927").withOpacity(0.5),
-                                  fontSize: 16,
-                              ),
-                              selectedTextStyle: TextStyle(
-                                  fontFamily: bold,
-                                  fontSize: 20,
-                                  color: HexColor("#191927")
-                              ),
-
-
-                              value: wakeUpHour!,
-                              onChanged: (value){
-                                context.read<SleepScheduleProvider>().setWakeUpHour(value);
-
-
-                              },
-                              decoration: BoxDecoration(
-                                  border: Border(
-                                    top: BorderSide(width: 2.0, color: HexColor("#212121")),
-                                    bottom: BorderSide(width: 2.0, color: HexColor("#212121")),
-                                  )
-                              ),
-                              textMapper: (value){
-
-                                return value.padLeft(2,'0');
-                              },
-
-
-
-                            ),
-                            SizedBox(width: 20,),
-
-                            NumberPicker(
-                              minValue: 0,
-                              maxValue: 60,
-                              itemCount: 5,
-                              textStyle: TextStyle(
-                                fontFamily: bold,
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          NumberPicker(
+                            minValue: 1,
+                            maxValue: 12,
+                            itemCount: 5,
+                            textStyle: TextStyle(
+                              fontFamily: bold,
                                 color: HexColor("#191927").withOpacity(0.5),
                                 fontSize: 16,
-                              ),
-                              selectedTextStyle: TextStyle(
-                                  fontFamily: bold,
-                                  fontSize: 20,
-                                  color: HexColor("#191927")
-                              ),
-                              decoration: BoxDecoration(
-                                  border: Border(
-                                    top: BorderSide(width: 2.0, color: HexColor("#212121")),
-                                    bottom: BorderSide(width: 2.0, color: HexColor("#212121")),
-                                  )
-                              ),
-
-
-                              value: wakeUpMinute!,
-                              onChanged: (value){
-                                context.read<SleepScheduleProvider>().setWakeUpMinute(value);
-
-                              },
-                              textMapper: (value){
-
-                                return value.padLeft(2,'0');
-                              },
-
-
                             ),
-                            SizedBox(width: 20,),
-                            Column(
-                              mainAxisAlignment:MainAxisAlignment.center ,
-                              children: [
-                                GestureDetector(
-                                  onTap: (){
-                                    if(timeFormat==0){
-                                      context.read<SleepScheduleProvider>().setWakeUpFormat(1);
-                                    }
-                                    else{
-                                      context.read<SleepScheduleProvider>().setWakeUpFormat(0);
-
-                                    }
+                            selectedTextStyle: TextStyle(
+                                fontFamily: bold,
+                                fontSize: 20,
+                                color: HexColor("#191927")
+                            ),
 
 
-                                  },
-                                  child: Container(
-                                    width: 50,
-                                    child: Center(
-                                      child: Text(
-                                        (timeFormat==0)?time.first:time.last,
-                                        style:
-                                        TextStyle(
-                                          fontFamily: bold,
-                                            fontSize: 20,
-                                            color: HexColor("#191927")
-                                        )
+                            value: wakeUpHour!,
+                            onChanged: (value){
+                              context.read<SleepScheduleProvider>().setWakeUpHour(value);
 
 
-                                        ,
+                            },
+                            decoration: BoxDecoration(
+                                border: Border(
+                                  top: BorderSide(width: 2.0, color: HexColor("#212121")),
+                                  bottom: BorderSide(width: 2.0, color: HexColor("#212121")),
+                                )
+                            ),
+                            textMapper: (value){
+
+                              return value.padLeft(2,'0');
+                            },
 
 
-                                      ),
+
+                          ),
+                          SizedBox(width: 20,),
+
+                          NumberPicker(
+                            minValue: 0,
+                            maxValue: 60,
+                            itemCount: 5,
+                            textStyle: TextStyle(
+                              fontFamily: bold,
+                              color: HexColor("#191927").withOpacity(0.5),
+                              fontSize: 16,
+                            ),
+                            selectedTextStyle: TextStyle(
+                                fontFamily: bold,
+                                fontSize: 20,
+                                color: HexColor("#191927")
+                            ),
+                            decoration: BoxDecoration(
+                                border: Border(
+                                  top: BorderSide(width: 2.0, color: HexColor("#212121")),
+                                  bottom: BorderSide(width: 2.0, color: HexColor("#212121")),
+                                )
+                            ),
+
+
+                            value: wakeUpMinute!,
+                            onChanged: (value){
+                              context.read<SleepScheduleProvider>().setWakeUpMinute(value);
+
+                            },
+                            textMapper: (value){
+
+                              return value.padLeft(2,'0');
+                            },
+
+
+                          ),
+                          SizedBox(width: 20,),
+                          Column(
+                            mainAxisAlignment:MainAxisAlignment.center ,
+                            children: [
+                              GestureDetector(
+                                onTap: (){
+                                  if(timeFormat==0){
+                                    context.read<SleepScheduleProvider>().setWakeUpFormat(1);
+                                  }
+                                  else{
+                                    context.read<SleepScheduleProvider>().setWakeUpFormat(0);
+
+                                  }
+
+
+                                },
+                                child: Container(
+                                  width: 50,
+                                  child: Center(
+                                    child: Text(
+                                      (timeFormat==0)?time.first:time.last,
+                                      style:
+                                      TextStyle(
+                                        fontFamily: bold,
+                                          fontSize: 20,
+                                          color: HexColor("#191927")
+                                      )
+
+
+                                      ,
+
+
                                     ),
                                   ),
                                 ),
+                              ),
 
-                              ],
-                            )
+                            ],
+                          )
 
 
-                          ],
-                        ),
+                        ],
                       ),
                       Container(
                         width: MediaQuery.of(context).size.width,
@@ -223,7 +223,7 @@ class _WakeUpScreenState extends State<WakeUpScreen> with TickerProviderStateMix
                             context.read<SleepScheduleProvider>().addTimeToHive('wakeUpHour', wakeUpHour,timeFormat!,context);
                             context.read<SleepScheduleProvider>().addTimeToHive('wakeUpMinutes', wakeUpMinute,timeFormat!,context);
 
-                            if(widget.wakeUpStrict){
+                            if(wakeUpStrict){
                               Navigator.pop(context);
                               Navigator.popAndPushNamed(context, SettingsScreen.route);
                             }
@@ -233,7 +233,7 @@ class _WakeUpScreenState extends State<WakeUpScreen> with TickerProviderStateMix
                             }
 
                           },
-                          child: Text("Continue",
+                          child: Text(wakeUpStrict?"Save":"Continue",
                             style: TextStyle(
                               fontFamily: bold,
                               color: HexColor("#E9E9F7"),
@@ -259,9 +259,16 @@ class _WakeUpScreenState extends State<WakeUpScreen> with TickerProviderStateMix
               ),
             ),
 
-          ):ChangeNotifierProvider(
-            create: (context)=>HomeScreenProvider(),
-              child: BottomNav())
+          ):MultiProvider(
+
+            providers: [
+              ChangeNotifierProvider(
+                  create: (context)=>HomeScreenProvider(),),
+              ChangeNotifierProvider(
+                create: (context)=>HabitTaskProvider(),),
+            ],
+            child: BottomNav()
+          )
           ;
         }
         else{

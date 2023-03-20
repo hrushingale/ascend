@@ -1,4 +1,5 @@
 
+import 'package:app_settings/app_settings.dart';
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:share_plus/share_plus.dart';
@@ -8,6 +9,10 @@ class SettingsProvider extends ChangeNotifier{
 
 
   bool darkModeToggle=false;
+
+  void sendToNotifications(){
+    AppSettings.openNotificationSettings();
+  }
 
 
   void setNotificationToggle(){

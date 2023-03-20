@@ -2,42 +2,64 @@
 
 import 'package:ascend/data/fonts.dart';
 import 'package:ascend/provider/habit_task_provider.dart';
+import 'package:ascend/widgets/AudioSelection.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
+// import 'package:fluttertoast/fluttertoast.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:hexcolor/hexcolor.dart';
 import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
 
+import '../model/music_data.dart';
 import 'bottom_nav_screen.dart';
 
 class HabitTaskScreen extends StatelessWidget {
-
+  bool edit;
   bool habit;
   DateFormat dateFormat=DateFormat('dd MMM yyyy');
 
-  HabitTaskScreen({Key? key,required this.habit}) : super(key: key);
+  HabitTaskScreen({Key? key,required this.edit,required this.habit}) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
+
     final name=context.watch<HabitTaskProvider>().name;
     final startDate=context.watch<HabitTaskProvider>().startDate;
     final endDate=context.watch<HabitTaskProvider>().endDate;
     final repeatsIndex=context.watch<HabitTaskProvider>().repeatIndex;
+    final habitProvider = Provider.of<HabitTaskProvider>(context);
+    final categoryIndex=context.watch<HabitTaskProvider>().categoryIndex;
 
     return Scaffold(
       //  HexColor("#191927"),
       bottomSheet: GestureDetector(
         onTap: (){
-          if(habit){
+          if(name.text.isNotEmpty){
+            if(edit==false){
+              if(habit){
 
-            context.read<HabitTaskProvider>().addHabitToHive();
+                context.read<HabitTaskProvider>().addHabitToHive();
+              }
+              else{
+                context.read<HabitTaskProvider>().addTaskToHive();
+
+              }
+            }
+
+
+
+            Navigator.pushNamedAndRemoveUntil(context, BottomNav.route, (route) => false);
+
           }
           else{
-            context.read<HabitTaskProvider>().addTaskToHive();
 
+            ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+              content: Text("Text field empty!"),
+            ));
           }
-          Navigator.pushNamedAndRemoveUntil(context, BottomNav.route, (route) => false);
+
         },
         child: Container(
           height: 75,
@@ -124,9 +146,11 @@ class HabitTaskScreen extends StatelessWidget {
                     // ),
                     SizedBox(height: 15,),
                     TextField(
+                      textAlignVertical: TextAlignVertical.center,
                       controller: name,
                       cursorColor: Theme.of(context).colorScheme.onSecondaryContainer,
                       style: TextStyle(
+                        fontSize: 18,
 
                         fontFamily: semiBold,
                         color: Theme.of(context).colorScheme.onSecondaryContainer,
@@ -136,8 +160,10 @@ class HabitTaskScreen extends StatelessWidget {
 
 
                       decoration: InputDecoration(
-                        contentPadding: EdgeInsets.symmetric(vertical: 10,horizontal: 10),
+                        contentPadding: EdgeInsets.symmetric(horizontal: 10,vertical: 10),
 
+
+                        isCollapsed: true,
 
 
                           hintText: (habit)?'Habit Name':'Task name',
@@ -149,7 +175,7 @@ class HabitTaskScreen extends StatelessWidget {
                           hintStyle: TextStyle(
                             fontFamily: bold,
                               color: Theme.of(context).colorScheme.onSecondaryContainer.withOpacity(0.5),
-                              fontSize: 14
+                              fontSize: 18
                           ),
                           filled: true,
 
@@ -204,11 +230,10 @@ class HabitTaskScreen extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.center,
 
                           children: [
-                            Text("Start date",
+                            Text((habit)?"Start date":"Date",
                               style: TextStyle(
                                 fontFamily: semiBold,
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.w600,
+                                  fontSize: 18,
                                   color: Theme.of(context).colorScheme.onSecondaryContainer
                               ),
 
@@ -226,8 +251,7 @@ class HabitTaskScreen extends StatelessWidget {
                                       fontFamily: semiBold,
 
                                       color: Theme.of(context).colorScheme.onSecondaryContainer,
-                                      fontWeight: FontWeight.w600,
-                                      fontSize: 15
+                                      fontSize: 18
                                   ),
 
 
@@ -265,8 +289,7 @@ class HabitTaskScreen extends StatelessWidget {
                               style: TextStyle(
                                   fontFamily: semiBold,
 
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.w600,
+                                  fontSize: 18,
                                   color: Theme.of(context).colorScheme.onSecondaryContainer
                               ),
 
@@ -280,8 +303,7 @@ class HabitTaskScreen extends StatelessWidget {
                                   style: TextStyle(
                                     fontFamily: semiBold,
                                       color: Theme.of(context).colorScheme.onSecondaryContainer,
-                                      fontWeight: FontWeight.w600,
-                                      fontSize: 15
+                                      fontSize: 18
                                   ),
 
 
@@ -297,92 +319,153 @@ class HabitTaskScreen extends StatelessWidget {
 
                       ),
                     ):Container(),
-                    SizedBox(height: 15,),
+                    SizedBox(height: 50,),
 
                     Text("I will do it in",
                     style: TextStyle(
                       fontFamily: bold,
-                      fontSize: 16,
+                      fontSize: 18,
                       // fontWeight: FontWeight.w600,
                       // color: HexColor("#DADADA")
                     ),
 
                     ),
 
-                    buttonWidget(context, "When I wake up", 0,"category"),
-                    buttonWidget(context, "Afternoon", 1,"category"),
-                    buttonWidget(context, "Night", 2,"category"),
+                    buttonWidget(context, "Wake-up routine", 0,"category",repeatsIndex,categoryIndex),
+                    buttonWidget(context, "During the day", 1,"category",repeatsIndex,categoryIndex),
+                    buttonWidget(context, "Sleep routine", 2,"category",repeatsIndex,categoryIndex),
 
-                    SizedBox(height: 15,),
+                    SizedBox(height: 50,),
                     (habit)?Text("Repeats",
                       style: TextStyle(
                         fontFamily: bold,
-                          fontSize: 16,
+                          fontSize: 18,
                           // fontWeight: FontWeight.w600,
                           // color: Theme.of(context).colorScheme.onSecondaryContainer
                       ),
 
                     ):Container(),
-                    (habit)?buttonWidget(context, "Daily", 3,"repeats"):Container(),
-                    (habit)?buttonWidget(context, "Weekly", 4,"repeats"):Container(),
+                    (habit)?buttonWidget(context, "Daily", 3,"repeats",repeatsIndex,categoryIndex):Container(),
+                    (habit)?buttonWidget(context, "Weekly", 4,"repeats",repeatsIndex,categoryIndex):Container(),
                     (repeatsIndex==4)?SizedBox(height: 10,):Container(),
-                    (repeatsIndex==4)?Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    (repeatsIndex==4)?Column(
                       children: [
-                        day(context,'M', 0),
+                        SizedBox(height: 10,),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            day(context,'M', 0),
 
-                        day(context,'T', 1),
+                            day(context,'T', 1),
 
-                        day(context,'W', 2),
+                            day(context,'W', 2),
 
-                        day(context,'T', 3),
+                            day(context,'T', 3),
 
-                        day(context,'F', 4),
+                            day(context,'F', 4),
 
-                        day(context,'S', 5),
+                            day(context,'S', 5),
 
-                        day(context,'S', 6),
+                            day(context,'S', 6),
 
+                          ],
+                        ),
                       ],
                     ):Container(),
-                    (habit)?buttonWidget(context, "Monthly", 5,"repeats"):Container(),
+                    (habit)?buttonWidget(context, "Monthly", 5,"repeats",repeatsIndex,categoryIndex):Container(),
 
-                    SizedBox(height: 80,),
-                    // Container(
-                    //   width: MediaQuery.of(context).size.width,
-                    //   height: 54,
-                    //   child: ElevatedButton(
-                    //       onPressed: (){
-                    //         if(habit){
-                    //
-                    //           context.read<HabitTaskProvider>().addHabitToHive();
-                    //         }
-                    //         else{
-                    //           context.read<HabitTaskProvider>().addTaskToHive();
-                    //
-                    //         }
-                    //         Navigator.pushNamedAndRemoveUntil(context, BottomNav.route, (route) => false);
-                    //       },
-                    //       child: Text(
-                    //         (habit)?"Create new habit":"Create new task",
-                    //         style: GoogleFonts.inter(
-                    //           fontWeight: FontWeight.w600,
-                    //           fontSize: 18,
-                    //           color: HexColor("#E9E9F7")
-                    //         ),
-                    //
-                    //
-                    //       ),
-                    //     style: ElevatedButton.styleFrom(
-                    //       primary: HexColor("#DF8D2E"),
-                    //       shape: RoundedRectangleBorder(
-                    //         borderRadius: BorderRadius.circular(20),
-                    //       )
-                    //     ),
-                    //   ),
-                    // ),
-                    //
-                    // SizedBox(height: 80,),
+                    SizedBox(height: 50,),
+
+                    habitProvider.music!=null?
+
+                        GestureDetector(
+                          onTap: (){
+                            showModalBottomSheet(
+                                backgroundColor: Colors.transparent,
+
+                                context: context,
+                                builder: (context) {
+                                  return ListenableProvider.value(
+                                    value: habitProvider,
+                                    child: AudioSelection(),
+                                  );
+
+                                });
+                          },
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            crossAxisAlignment: CrossAxisAlignment.center,
+                            children: [
+                              Text("Sound",
+                              style: TextStyle(
+                                fontFamily: bold,
+                                fontSize: 20,
+                                // color: HexColor("#E9E9F7")
+
+                              ),
+
+
+                              ),
+                              Text(habitProvider.music!.title,
+                                style: TextStyle(
+                                    fontFamily: semiBold,
+                                    fontSize: 14,
+                                    color: HexColor("#DF8D2E"),
+                                  decoration: TextDecoration.underline,
+                                  decorationThickness: 2
+
+                                ),
+
+
+                              )
+                            ],
+                          ),
+                        )
+
+                        :Container(
+                      width: MediaQuery.of(context).size.width,
+                      height: 54,
+                      child: OutlinedButton(
+                          onPressed: (){
+
+
+                              showModalBottomSheet(
+                                  backgroundColor: Colors.transparent,
+
+                                  context: context,
+                                  builder: (context) {
+                                    return ListenableProvider.value(
+                                      value: habitProvider,
+                                      child: AudioSelection(),
+                                    );
+
+                                  });
+
+
+
+                          },
+                          style: OutlinedButton.styleFrom(
+                            side: BorderSide(color: HexColor("#DF8D2E")),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(20)
+                            )
+
+                          ),
+                          child: Text(
+                            "Add sound?",
+                            style: TextStyle(
+                              fontFamily: bold,
+                              fontSize: 20,
+                                color: Theme.of(context).brightness==Brightness.light?HexColor("#191927"):HexColor("#E9E9F7")
+                            ),
+                          )
+                      ),
+                    ),
+
+
+                    SizedBox(height: 100,),
+
+
                   ],
                 ),
               ),
@@ -393,9 +476,8 @@ class HabitTaskScreen extends StatelessWidget {
     );
   }
 
-  Widget buttonWidget(BuildContext context,String text,int index,String type) {
-    final repeatsIndex=context.watch<HabitTaskProvider>().repeatIndex;
-    final categoryIndex=context.watch<HabitTaskProvider>().categoryIndex;
+  Widget buttonWidget(BuildContext context,String text,int index,String type,int repeatsIndex,int categoryIndex) {
+    // final repeatsIndex=context.watch<HabitTaskProvider>().repeatIndex;
     return Padding(
       padding: const EdgeInsets.only(top: 15),
       child: GestureDetector(
@@ -417,7 +499,7 @@ class HabitTaskScreen extends StatelessWidget {
             style: TextStyle(
               fontFamily: semiBold,
                 // fontWeight: FontWeight.w600,
-                fontSize: 14,
+                fontSize: 18,
                 // color: HexColor("#DADADA")
             ),
 
@@ -453,7 +535,7 @@ class HabitTaskScreen extends StatelessWidget {
           letter,
           style: TextStyle(
               fontFamily: medium,
-              fontSize: 16,
+              fontSize: 13,
 
               // color: HexColor("#EFEFEF")
           ),

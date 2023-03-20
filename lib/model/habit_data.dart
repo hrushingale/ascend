@@ -9,7 +9,10 @@ class HabitData extends HiveObject{
   String title="";
 
   @HiveField(1)
-  MusicData musicData=MusicData()..soundURL=""..fav=false..imageURL=""..title=""..type="";
+  MusicData musicData=MusicData() ..title="Song Title"
+    ..imageURL="images/playerscreen/player_bg.svg"
+    ..soundURL= "https://firebasestorage.googleapis.com/v0/b/sleep-app-cf889.appspot.com/o/sleep%20sounds%2Fmountain_stream.mp3?alt=media&token=0f072148-e6ff-41ea-a3e1-a6c01b8c8f92";
+
 
   @HiveField(2)
   bool fav=false;
@@ -32,7 +35,13 @@ class HabitData extends HiveObject{
   @HiveField(8)
   List<String> weekly=[];
 
+  @HiveField(9)
+  bool completed=false;
 
+  @HiveField(10)
+  String notes="";
 
+  @HiveField(11)
+  int daily=0; //0: not a daily task, 1: daily task
 
 }

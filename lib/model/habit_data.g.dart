@@ -25,13 +25,16 @@ class HabitDataAdapter extends TypeAdapter<HabitData> {
       ..dateCreated = fields[5] as DateTime
       ..category = fields[6] as int
       ..repeats = fields[7] as int
-      ..weekly = (fields[8] as List).cast<String>();
+      ..weekly = (fields[8] as List).cast<String>()
+      ..completed = fields[9] as bool
+      ..notes = fields[10] as String
+      ..daily = fields[11] as int;
   }
 
   @override
   void write(BinaryWriter writer, HabitData obj) {
     writer
-      ..writeByte(9)
+      ..writeByte(12)
       ..writeByte(0)
       ..write(obj.title)
       ..writeByte(1)
@@ -49,7 +52,13 @@ class HabitDataAdapter extends TypeAdapter<HabitData> {
       ..writeByte(7)
       ..write(obj.repeats)
       ..writeByte(8)
-      ..write(obj.weekly);
+      ..write(obj.weekly)
+      ..writeByte(9)
+      ..write(obj.completed)
+      ..writeByte(10)
+      ..write(obj.notes)
+      ..writeByte(11)
+      ..write(obj.daily);
   }
 
   @override

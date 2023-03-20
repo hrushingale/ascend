@@ -48,87 +48,129 @@ class SignUpWidget extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
+
+                  // Row(
+                  //   mainAxisAlignment: MainAxisAlignment.center,
+                  //   children: [
+                  //     GestureDetector(
+                  //       onTap:(){
+                  //         final provider=Provider.of<GoogleSignInProvider>(context,listen:false);
+                  //         provider.googleLogin();
+                  //       },
+                  //       child: Container(
+                  //         width: 80,
+                  //         height: 80,
+                  //         decoration: BoxDecoration(
+                  //             shape: BoxShape.circle,
+                  //             border: Border.all(color: Theme.of(context).colorScheme.onPrimaryContainer)
+                  //         ),
+                  //         padding: EdgeInsets.all(18),
+                  //         child: SvgPicture.asset("images/login/icons8-google.svg"),
+                  //
+                  //       ),
+                  //     ),
+                  //     SizedBox(width: 20,),
+                  //     Container(
+                  //       width: 80,
+                  //       height: 80,
+                  //       decoration: BoxDecoration(
+                  //           shape: BoxShape.circle,
+                  //
+                  //           border: Border.all(color: Theme.of(context).colorScheme.onPrimaryContainer)
+                  //       ),
+                  //       padding: EdgeInsets.all(18),
+                  //       child: SvgPicture.asset("images/login/icons8-facebook.svg"),
+                  //
+                  //     ),
+                  //   ],
+                  // ),
                   Text(
                     "Sign in with",
 
                     style: TextStyle(
-                      fontFamily: bold,
+                        fontFamily: bold,
                         color: Theme.of(context).colorScheme.onPrimaryContainer,
 
                         // color: HexColor("#E9E9F7"),
                         fontSize: 18
                     ),
                   ),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
+                  Column(
                     children: [
+
                       GestureDetector(
-                        onTap:(){
+
+                        onTap: (){
                           final provider=Provider.of<GoogleSignInProvider>(context,listen:false);
                           provider.googleLogin();
                         },
-                        child: Container(
-                          width: 80,
-                          height: 80,
-                          decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              border: Border.all(color: Theme.of(context).colorScheme.onPrimaryContainer)
-                          ),
-                          padding: EdgeInsets.all(18),
-                          child: SvgPicture.asset("images/login/icons8-google.svg"),
+                        child: Padding(
+                          padding: const EdgeInsets.only(left: 30,right: 30),
+                          child: Container(
+                            width: MediaQuery.of(context).size.width,
+                            height: 50,
+                            decoration: BoxDecoration(
+                                border: Border.all(color: Theme.of(context).colorScheme.onPrimaryContainer),
+                                borderRadius: BorderRadius.circular(20)
+                            ),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                SvgPicture.asset("images/login/icons8-google.svg",width: 24,height: 24,),
+                                SizedBox(width: 10,),
+                                Text(
+                                  "Sign in with Google",
+                                  style: TextStyle(
+                                    fontFamily: semiBold,
+                                    fontSize: 18,
+                                    color: Theme.of(context).colorScheme.onPrimaryContainer,
+                                  ),
 
+                                ),
+                              ],
+                            ),
+                          ),
                         ),
                       ),
-                      SizedBox(width: 20,),
-                      Container(
-                        width: 80,
-                        height: 80,
-                        decoration: BoxDecoration(
-                            shape: BoxShape.circle,
+                      SizedBox(height: 20,),
+                      GestureDetector(
 
-                            border: Border.all(color: Theme.of(context).colorScheme.onPrimaryContainer)
+                        onTap: (){
+                          guestPrefs();
+                          Navigator.pushNamed(context, WakeUpScreen.route);
+                        },
+                        child: Padding(
+                          padding: const EdgeInsets.only(left: 30,right: 30),
+                          child: Container(
+                            width: MediaQuery.of(context).size.width,
+                            height: 50,
+                            decoration: BoxDecoration(
+                                border: Border.all(color: Theme.of(context).colorScheme.onPrimaryContainer),
+                                borderRadius: BorderRadius.circular(20)
+                            ),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                SvgPicture.asset("images/login/guest.svg"),
+                                SizedBox(width: 10,),
+                                Text(
+                                  "Continue as guest",
+                                  style: TextStyle(
+                                    fontFamily: semiBold,
+                                    fontSize: 18,
+                                    color: Theme.of(context).colorScheme.onPrimaryContainer,
+                                  ),
+
+                                ),
+                              ],
+                            ),
+                          ),
                         ),
-                        padding: EdgeInsets.all(18),
-                        child: SvgPicture.asset("images/login/icons8-facebook.svg"),
-
                       ),
                     ],
                   ),
 
-                  GestureDetector(
 
-                    onTap: (){
-                      guestPrefs();
-                      Navigator.pushNamed(context, WakeUpScreen.route);
-                    },
-                    child: Padding(
-                      padding: const EdgeInsets.only(left: 30,right: 30),
-                      child: Container(
-                        width: MediaQuery.of(context).size.width,
-                        height: 50,
-                        decoration: BoxDecoration(
-                            border: Border.all(color: Theme.of(context).colorScheme.onPrimaryContainer),
-                            borderRadius: BorderRadius.circular(20)
-                        ),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            SvgPicture.asset("images/login/guest.svg"),
-                            SizedBox(width: 10,),
-                            Text(
-                              "Continue as guest",
-                              style: TextStyle(
-                                fontFamily: semiBold,
-                                  fontSize: 18,
-                                color: Theme.of(context).colorScheme.onPrimaryContainer,
-                              ),
-
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
                   RichText(
                       textAlign: TextAlign.center,
 

@@ -1,4 +1,6 @@
 
+import 'dart:ui';
+
 import 'package:ascend/data/dummy_data.dart';
 import 'package:ascend/data/fonts.dart';
 import 'package:ascend/model/Boxes.dart';
@@ -10,10 +12,15 @@ import 'package:hive/hive.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:just_audio_background/just_audio_background.dart';
 
+import '../model/habit_data.dart';
+import 'completed_screen.dart';
+
 class PlayerScreen extends StatefulWidget {
 
+
+  HabitData? habitData;
   MusicData musicData;
-  PlayerScreen({Key? key,required this.musicData}) : super(key: key);
+  PlayerScreen({Key? key,required this.musicData,required this.habitData}) : super(key: key);
   static const route='/player';
 
   @override
@@ -25,13 +32,13 @@ class _PlayerScreenState extends State<PlayerScreen> {
   bool isMute=false;
   Duration _duration= new Duration();
   Duration _position= new Duration();
-  late bool heartTapped;
+  // late bool heartTapped;
 
   @override
   void initState() {
     // TODO: implement initState
     super.initState();
-    checkFavorites();
+    // checkFavorites();
 
     setAudio();
   }
@@ -44,7 +51,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
 
               title: widget.musicData.title,
               id: widget.musicData.soundURL,
-              artUri: Uri.parse('https://firebasestorage.googleapis.com/v0/b/meditation-e352c.appspot.com/o/app_icon.png?alt=media&token=29cf9c64-a3ca-4452-9a48-dc041cda856d'),
+              artUri: Uri.parse('https://firebasestorage.googleapis.com/v0/b/ascend-aa443.appspot.com/o/play_store_512.png?alt=media&token=8770cfe4-4251-4182-9852-ffa33a241e21'),
 
 
             )
@@ -66,19 +73,30 @@ class _PlayerScreenState extends State<PlayerScreen> {
       setState(() {
         _position=event;
       });
-      // if((_position.inSeconds/_duration.inSeconds)>=0.5){
-      //
-      //   setState(() {
-      //
-      //     widget.dayCards.tapped=true;
-      //   });
-      //
-      //   widget.musicData.save();
-      // }
+      if(widget.habitData!=null){
+
+        if((_position.inSeconds/_duration.inSeconds)>=0.5){
+
+          setState(() {
+
+            widget.habitData?.completed=true;
+          });
+
+          widget.habitData?.save();
+        }
+
+      }
+      else{
+        print("this is from explore page");
+      }
+
 
       if(audioPlayer.position==audioPlayer.duration){
         print("clip ended");
         audioPlayer.stop();
+        Navigator.pop(context);
+        Navigator.push(context, MaterialPageRoute(builder: (context)=>CompletedScreen()));
+
 
       }
     });
@@ -89,44 +107,51 @@ class _PlayerScreenState extends State<PlayerScreen> {
 
   }
 
-  void addToFavorites(){
-    final box=Boxes.getFavorites();
-    final elements=box.values.where((element) => element.title==widget.musicData.title);
+  // void addToFavorites(){
+  //   final box=Boxes.getFavorites();
+  //   final elements=box.values.where((element) => element.title==widget.musicData.title);
+  //
+  //   if(elements.length>0){
+  //
+  //     elements.forEach((element) {
+  //       element.delete();
+  //     });
+  //
+  //
+  //     print("removed from favorites");
+  //   }
+  //   else{
+  //     box.add(widget.musicData);
+  //     print("added to favorites");
+  //   }
+  //
+  //   checkFavorites();
+  //
+  //
+  //
+  // }
+  //
+  // void checkFavorites(){
+  //   final box=Boxes.getFavorites();
+  //   final elements=box.values.where((element) => element.soundURL==widget.musicData.soundURL);
+  //   if(elements.length>0){
+  //     heartTapped=true;
+  //   }
+  //   else{
+  //     heartTapped=false;
+  //   }
+  //   setState(() {
+  //
+  //   });
+  //
+  //
+  // }
 
-    if(elements.length>0){
-
-      elements.forEach((element) {
-        element.delete();
-      });
-
-
-      print("removed from favorites");
-    }
-    else{
-      box.add(widget.musicData);
-      print("added to favorites");
-    }
-
-    checkFavorites();
-
-
-
-  }
-
-  void checkFavorites(){
-    final box=Boxes.getFavorites();
-    final elements=box.values.where((element) => element.soundURL==widget.musicData.soundURL);
-    if(elements.length>0){
-      heartTapped=true;
-    }
-    else{
-      heartTapped=false;
-    }
-    setState(() {
-
-    });
-
-
+  @override
+  void dispose() {
+    // TODO: implement dispose
+    super.dispose();
+    audioPlayer.dispose();
   }
 
 
@@ -135,18 +160,18 @@ class _PlayerScreenState extends State<PlayerScreen> {
   @override
   Widget build(BuildContext context) {
     return (_duration!=Duration.zero)?Scaffold(
-      body: Stack(
-        alignment: Alignment.center,
-        children: [
-          SvgPicture.asset("images/playerscreen/player_bg.svg",fit: BoxFit.cover,),
-          SafeArea(
-            child: Column(
+      body: SafeArea(
+        child: Stack(
+          alignment: Alignment.center,
+          children: [
+            SvgPicture.asset("images/playerscreen/player_bg.svg",fit: BoxFit.cover,),
+            Column(
               mainAxisAlignment: MainAxisAlignment.start,
               crossAxisAlignment: CrossAxisAlignment.center,
 
               children: [
                 Padding(
-                  padding: const EdgeInsets.only(left: 20,right: 20),
+                  padding: const EdgeInsets.only(left: 20,right: 20,top: 20),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
@@ -168,16 +193,19 @@ class _PlayerScreenState extends State<PlayerScreen> {
 
                         ),
                         child: IconButton(
-                          icon: (heartTapped)?
+                          icon: (widget.musicData.fav)?
 
                           Icon(Icons.favorite,color: HexColor("#F01E1E"),)
                               :Icon(Icons.favorite_border_rounded,color: HexColor("#FBFBFB"),),
                           onPressed: (){
 
-                            addToFavorites();
-                            setState(() {
+                            widget.musicData.fav=!widget.musicData.fav;
+                            widget.musicData.save();
 
-                            });
+                            // addToFavorites();
+                            // setState(() {
+                            //
+                            // });
 
                           },
                         ),
@@ -198,36 +226,21 @@ class _PlayerScreenState extends State<PlayerScreen> {
                   ),
 
                 ),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Container(
-                      width:70,
-                      child: Text(
-                        _position.toString().split(":")[1]+":"+_position.toString().split(":")[2].split(".")[0]
-                        ,style: TextStyle(fontFamily:bold,fontSize:24, color: HexColor("#E9E9F7")),),
-                    ),
+                Text(
+                  _position.toString().split(":")[1]+":"+_position.toString().split(":")[2].split(".")[0]
 
-                    Text(" /  ",style: TextStyle(fontFamily:bold,fontSize:24, color: HexColor("#E9E9F7")),),
+                  +"/"+ _duration.toString().split(":")[1]+":"+_duration.toString().split(":")[2].split(".")[0]
 
 
-                    Container(
-                      width:70,
+                  ,style: TextStyle(fontFamily:bold,fontSize:24, color: HexColor("#E9E9F7"),fontFeatures: [FontFeature.tabularFigures()])),
 
-                      child: Text(_duration.toString().split(":")[1]+":"+_duration.toString().split(":")[2].split(".")[0]
-                        ,style: TextStyle(fontFamily:bold,fontSize:24, color: HexColor("#E9E9F7"))),
-                    ),
-
-
-                  ],
-                ),
 
                 SizedBox(height: MediaQuery.of(context).size.height*0.15,),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     GestureDetector(
-                        
+
                         onTap: () async {
                           await audioPlayer.seek(Duration(seconds: audioPlayer.position.inSeconds - 10));
                         }                        ,
@@ -274,19 +287,19 @@ class _PlayerScreenState extends State<PlayerScreen> {
                       },
                         child: SvgPicture.asset("images/playerscreen/forward.svg")
                     ),
-                    
+
                   ],
 
                 )
 
 
               ],
-            ),
-          )
+            )
 
-        ],
+          ],
 
 
+        ),
       ),
 
 

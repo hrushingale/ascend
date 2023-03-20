@@ -2,44 +2,53 @@ import 'package:ascend/main.dart';
 import 'package:ascend/provider/sleep_schedule_provider.dart';
 import 'package:ascend/screens/login_screen.dart';
 import 'package:ascend/screens/settings_screen.dart';
+import 'package:ascend/screens/subscription_screen.dart';
 
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:hexcolor/hexcolor.dart';
 import 'package:numberpicker/numberpicker.dart';
 import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../data/fonts.dart';
 import '../widgets/log_in_widget.dart';
 
 
-class SleepScreen extends StatefulWidget {
+class SleepScreen extends StatelessWidget {
   static const route='/sleep';
   SleepScreen({Key? key,required this.sleepStrict}) : super(key: key);
 
   bool sleepStrict;
-
-  @override
-  State<SleepScreen> createState() => _SleepScreenState();
-}
-
-class _SleepScreenState extends State<SleepScreen> with SingleTickerProviderStateMixin {
+//
+//   @override
+//   State<SleepScreen> createState() => _SleepScreenState();
+// }
+//
+// class _SleepScreenState extends State<SleepScreen> with SingleTickerProviderStateMixin {
   List<String> time = [
     "AM","PM"
   ];
-  late AnimationController controller;
+  // late AnimationController controller;
+  //
+  // late Animation<double> animation;
+  //
+  // @override
+  // void initState() {
+  //   // TODO: implement initState
+  //   super.initState();
+  //   controller=AnimationController(vsync: this,duration: Duration(seconds: 1, milliseconds: 200));
+  //   animation=CurvedAnimation(parent: controller, curve: Curves.easeInOut);
+  //
+  //   controller.forward();
+  //
+  // }
 
-  late Animation<double> animation;
-
-  @override
-  void initState() {
-    // TODO: implement initState
-    super.initState();
-    controller=AnimationController(vsync: this,duration: Duration(seconds: 1, milliseconds: 200));
-    animation=CurvedAnimation(parent: controller, curve: Curves.easeInOut);
-
-    controller.forward();
-
+  Future<bool> fetchPrefs() async {
+    final prefs = await SharedPreferences.getInstance();
+    final guest = prefs.getBool('subscriber')??false;
+    print("guest pref:"+guest.toString());
+    return guest;
   }
 
   @override
@@ -49,35 +58,34 @@ class _SleepScreenState extends State<SleepScreen> with SingleTickerProviderStat
     final sleepMinute=context.watch<SleepScheduleProvider>().sleepMinute;
     final timeFormat=context.watch<SleepScheduleProvider>().sleepFormat;
     return Scaffold(
-      body: Container(
-        width: MediaQuery.of(context).size.width,
-        height: MediaQuery.of(context).size.height,
+      body: SafeArea(
+        child: Container(
+          width: MediaQuery.of(context).size.width,
+          height: MediaQuery.of(context).size.height,
 
-        decoration: BoxDecoration(
-            image: DecorationImage(
-                image: AssetImage(
-                    "images/sleep_schedule/sleep.png"
-                ),
-                fit: BoxFit.fill
-            )
-        ),
-        child: SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.all(20.0),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text("When do you usually sleep?",
-                  style: TextStyle(
-                      fontFamily: bold,
-                      fontSize: 20,
-                      color: HexColor("#212121")
+          decoration: BoxDecoration(
+              image: DecorationImage(
+                  image: AssetImage(
+                      "images/sleep_schedule/sleep.png"
                   ),
+                  fit: BoxFit.cover
+              )
+          ),
+          child: SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.all(20.0),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text("When do you usually sleep?",
+                    style: TextStyle(
+                        fontFamily: bold,
+                        fontSize: 20,
+                        color: HexColor("#212121")
+                    ),
 
-                ),
-                ScaleTransition(
-                  scale: animation,
-                  child: Row(
+                  ),
+                  Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       NumberPicker(
@@ -195,47 +203,54 @@ class _SleepScreenState extends State<SleepScreen> with SingleTickerProviderStat
 
                     ],
                   ),
-                ),
-                Container(
-                  width: MediaQuery.of(context).size.width,
-                  height: 48,
-                  child: ElevatedButton(
-                    onPressed: (){
-                      context.read<SleepScheduleProvider>().addTimeToHive('sleepHour', sleepHour,timeFormat!,context);
-                      context.read<SleepScheduleProvider>().addTimeToHive('sleepMinutes', sleepMinute,timeFormat!,context);
-                      if(widget.sleepStrict){
-                        Navigator.pop(context);
-                        Navigator.popAndPushNamed(context, SettingsScreen.route);
+                  Container(
+                    width: MediaQuery.of(context).size.width,
+                    height: 48,
+                    child: ElevatedButton(
+                      onPressed: () async {
+                        context.read<SleepScheduleProvider>().addTimeToHive('sleepHour', sleepHour,timeFormat!,context);
+                        context.read<SleepScheduleProvider>().addTimeToHive('sleepMinutes', sleepMinute,timeFormat!,context);
+                        if(sleepStrict){
+                          Navigator.pop(context);
+                          Navigator.popAndPushNamed(context, SettingsScreen.route);
 
-                      }
-                      else{
-                        context.read<SleepScheduleProvider>().sharedPrefs();
-                        Navigator.pushNamed(context, LoginScreen.route);
-                      }
+                        }
+                        else{
+                          context.read<SleepScheduleProvider>().sharedPrefs();
+                          if(await fetchPrefs()){
+                            Navigator.pushNamed(context, LoginScreen.route);
+                        }
+                          else{
+                            Navigator.pushNamed(context, SubscriptionScreen.route);
 
 
-                    },
-                    child: Text("Continue",
-                      style: TextStyle(
-                        fontFamily: bold,
-                        color: HexColor("#E9E9F7"),
-                        fontSize: 18,
+                          }
+                        }
+
+
+                      },
+                      child: Text(sleepStrict?"Save":"Continue",
+                        style: TextStyle(
+                          fontFamily: bold,
+                          color: HexColor("#E9E9F7"),
+                          fontSize: 18,
+                        ),
+
+
+
+                      ),
+                      style: ElevatedButton.styleFrom(
+                          primary: HexColor("#DF8D2E"),
+                          shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(20)
+                          )
                       ),
 
 
-
                     ),
-                    style: ElevatedButton.styleFrom(
-                        primary: HexColor("#DF8D2E"),
-                        shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(20)
-                        )
-                    ),
-
-
-                  ),
-                )
-              ],
+                  )
+                ],
+              ),
             ),
           ),
         ),

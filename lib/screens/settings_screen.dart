@@ -2,6 +2,7 @@ import 'package:ascend/data/fonts.dart';
 import 'package:ascend/main.dart';
 import 'package:ascend/provider/settings_provider.dart';
 import 'package:ascend/provider/sleep_schedule_provider.dart';
+import 'package:ascend/screens/account_screen.dart';
 import 'package:ascend/widgets/settings_row.dart';
 import 'package:ascend/widgets/sleep_schedule.dart';
 import 'package:flutter/material.dart';
@@ -35,6 +36,7 @@ class SettingsScreen extends StatelessWidget {
                       IconButton(
                         icon: Icon(Icons.arrow_back, color: HexColor("#FBFBFB")),
                         onPressed: (){
+                          Navigator.pop(context);
 
                         },
 
@@ -69,6 +71,11 @@ class SettingsScreen extends StatelessWidget {
                     SleepSchedule(),
 
                     SizedBox(height: 10,),
+                        GestureDetector(
+                            onTap: (){
+                              Navigator.pushNamed(context, AccountScreen.route);
+                            },
+                            child: SettingsRow(text: 'Account', icon: "images/settings/account.svg")),
                     GestureDetector(
                         onTap: (){
                           context.read<SettingsProvider>().launchInBrowser(Uri(scheme:'https',host: 'play.google.com',path: "/store/apps/details",query: "id=com.tokn.ascend"));
@@ -91,51 +98,38 @@ class SettingsScreen extends StatelessWidget {
                     SettingsRow(text: 'Image attribution', icon: "images/settings/image.svg"),
                     Padding(
                       padding: const EdgeInsets.only(top: 10.0,bottom: 10),
-                      child: Container(
-                        width: MediaQuery.of(context).size.width,
-                        height: MediaQuery.of(context).size.height*0.09,
-                        decoration: BoxDecoration(
-                            border: Border.all(color: HexColor("#292951"),width: 1),
-                            borderRadius: BorderRadius.circular(10)
-                        ),
+                      child: GestureDetector(
+                        onTap: (){
+                          context.read<SettingsProvider>().sendToNotifications();
+                        },
+                        child: Container(
+                          width: MediaQuery.of(context).size.width,
+                          height: MediaQuery.of(context).size.height*0.09,
+                          decoration: BoxDecoration(
+                              border: Border.all(color: HexColor("#292951"),width: 1),
+                              borderRadius: BorderRadius.circular(10)
+                          ),
 
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Row(
-                              children: [
-                                Padding(
-                                  padding: const EdgeInsets.only(left: 20,right: 20),
-                                  child: SvgPicture.asset("images/settings/notifications.svg",color: HexColor("#DF8D2E"),),
+                          child: Row(
+                            children: [
+                              Padding(
+                                padding: const EdgeInsets.only(left: 20,right: 20),
+                                child: SvgPicture.asset("images/settings/notifications.svg",color: HexColor("#DF8D2E"),),
+                              ),
+
+                              Text(
+                                "Notifications",
+                                style: TextStyle(
+                                    fontFamily: bold,
+                                    // color: HexColor("#E9E9F7"),
+                                    fontSize: 16,
                                 ),
-
-                                Text(
-                                  "Notifications",
-                                  style: TextStyle(
-                                      fontFamily: bold,
-                                      // color: HexColor("#E9E9F7"),
-                                      fontSize: 16,
-                                  ),
-
-                                ),
-                              ],
-                            ),
-                            Transform.scale(
-                              scaleX: 0.8,
-                              scaleY: 0.8,
-                              child: Switch.adaptive(
-                                  value: context.watch<SettingsProvider>().notificationToggle,
-                                  activeColor: HexColor("#DF8D2E"),
-                                  onChanged: (value){
-                                    context.read<SettingsProvider>().setNotificationToggle();
-                                  }
 
                               ),
-                            )
+                            ],
+                          ),
 
-                          ],
                         ),
-
                       ),
                     ),
                     GestureDetector(
@@ -145,7 +139,6 @@ class SettingsScreen extends StatelessWidget {
 
                         },
                         child: SettingsRow(text: 'Privacy policy', icon: "images/settings/privacy.svg")),
-                    SettingsRow(text: 'Color', icon: "images/settings/color.svg"),
                     Padding(
                       padding: const EdgeInsets.only(top: 10.0,bottom: 10),
                       child: Container(
@@ -183,10 +176,11 @@ class SettingsScreen extends StatelessWidget {
                               child: Switch.adaptive(
                                   value: themeProvider.isLightMode,
                                   activeColor: HexColor("#DF8D2E"),
+
                                   onChanged: (value){
 
-                                    final provider=Provider.of<ThemeProvider>(context,listen: false);
-                                    provider.toggleTheme(value);
+                                    // final provider=Provider.of<ThemeProvider>(context,listen: false);
+                                    themeProvider.toggleTheme(value);
                                   }
 
                               ),
